@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Akort ve metronom</title>
+<meta name="claude:search" content="Telli çalgılar için mikrofonla çalışan bir akort cihazı ve metronom. Elektro gitar, akustik ve klasik gitar, elektro bas, bağlama, ukulele, keman, viyola, çello, kontrbas, mandolin ve banjo için hazır akort düzenleri, kromatik mod, referans ses ve aksak ritimli metronom içerir. Mikrofonsuz denemek için sentetik tel sesiyle çalışan bir deneme modu vardır. Koyu gece mavisi zemin üzerinde büyük bir ibreli gösterge görünür. Guitar tuner, bass tuner, saz tuner, metronome.">
+<meta name="theme-color" content="#0f1724">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f1724;--bg2:#162236;--line:#26364f;--ink:#eef2f8;--mute:#93a3bb;--ok:#5be3a8;--warn:#ffc860;--bad:#ff6b57;--acc:#ff6b57;--chip:#1c2a40}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f1ea;--bg2:#fffdf8;--line:#ddd5c6;--ink:#172030;--mute:#5d6878;--ok:#11905a;--warn:#b77900;--bad:#d9412c;--acc:#d9412c;--chip:#ebe5d9}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f4f1ea;--bg2:#fffdf8;--line:#ddd5c6;--ink:#172030;--mute:#5d6878;--ok:#11905a;--warn:#b77900;--bad:#d9412c;--acc:#d9412c;--chip:#ebe5d9}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+#fl{position:fixed;inset:0;background:var(--acc);opacity:0;pointer-events:none;z-index:9}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));max-width:1100px;margin:auto}
+h1{font:800 clamp(26px,5vw,36px)/1.05 Sora,sans-serif;margin:0;letter-spacing:-.02em}
+nav{display:flex;background:var(--chip);border-radius:999px;padding:4px}
+nav button{border:0;background:none;padding:10px 20px;border-radius:999px;font-weight:600;color:var(--mute);min-height:44px}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+main{max-width:1100px;margin:auto;padding:0 max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,26px)}
+label.k{display:block;font-size:13px;color:var(--mute);font-weight:600;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:9px 15px;min-height:44px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+select{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--chip);padding:0 12px;font-size:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--chip);border-radius:14px;min-height:44px;min-width:44px;padding:0 16px;font-weight:600}
+.btn.big{min-height:56px;padding:0 28px;font-size:18px;border-radius:999px;background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.big.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* tuner */
+.gauge{position:relative;text-align:center}
+.gauge svg{width:100%;max-width:520px;display:block;margin:auto;overflow:visible}
+#needle{transition:transform .12s ease-out;transform-origin:250px 250px}
+.readout{margin-top:-58px;position:relative}
+#note{font:800 clamp(64px,14vw,110px)/1 Sora,sans-serif;letter-spacing:-.03em}
+#note sub{font-size:.32em;font-weight:700;vertical-align:baseline;color:var(--mute);margin-left:2px}
+#cents{font:700 20px Sora,sans-serif;margin-top:4px}
+#hz{color:var(--mute);font-size:15px}
+#status{margin:14px auto 0;font-weight:600;min-height:26px;text-align:center}
+.strings{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-top:18px}
+.strings button{border:2px solid var(--line);background:var(--chip);border-radius:16px;padding:10px 4px;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:border-color .15s,background .15s}
+.strings b{font:700 20px Sora,sans-serif}
+.strings small{font-size:12px;color:var(--mute)}
+.strings button.tgt{border-color:var(--acc)}
+.strings button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--chip))}
+.set{display:grid;gap:16px}
+.cal{display:flex;align-items:center;gap:8px}
+.cal output{font:700 18px Sora,sans-serif;min-width:92px;text-align:center}
+.tgl{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.tgl input{width:22px;height:22px;accent-color:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:0}
+.demo{display:grid;gap:12px;margin-top:16px;padding:14px;border-radius:16px;border:1px dashed var(--line)}
+#demo[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#0f1724}
+.warnbox{border:1px solid var(--warn);color:var(--ink);background:color-mix(in srgb,var(--warn) 12%,transparent);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:14px}
+/* metronome */
+.bpmbox{text-align:center}
+#bpm{font:800 clamp(88px,20vw,150px)/1 Sora,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#tname{color:var(--mute);font-weight:600;margin-bottom:12px}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.beats{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 22px;margin:26px 0 22px;min-height:64px;align-items:center}
+.beats button{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--chip);position:relative;padding:0}
+.grp{display:flex;gap:8px}
+@media(max-width:520px){.beats{gap:10px 16px}.beats button{width:42px;height:42px}.grp{gap:6px}}
+.beats button[data-l="3"]{background:color-mix(in srgb,var(--acc) 55%,var(--chip));border-color:var(--acc)}
+.beats button[data-l="2"]{background:color-mix(in srgb,var(--acc) 25%,var(--chip))}
+.beats button[data-l="0"]{opacity:.35;border-style:dashed}
+.beats button.hit{background:var(--ink);border-color:var(--ink);transform:scale(1.12)}
+.beats button span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:14px}
+.beats button.hit span{color:var(--bg)}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:520px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.stepper{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.stepper .btn{min-width:56px}
+@media(prefers-reduced-motion:reduce){#needle{transition:none}.beats button.hit{transform:none}}
+</style>
+</head>
+<body>
+<div id="fl" aria-hidden="true"></div>
+<header>
+  <h1>Akort</h1>
+  <nav role="tablist" aria-label="Bölümler">
+    <button role="tab" id="tab-t" aria-selected="true" aria-controls="v-t">Akort</button>
+    <button role="tab" id="tab-m" aria-selected="false" aria-controls="v-m">Metronom</button>
+  </nav>
+</header>
+<main>
+<section id="v-t" role="tabpanel" aria-labelledby="tab-t">
+  <div class="grid">
+    <div class="panel">
+      <div class="gauge">
+        <svg viewBox="0 0 500 290" aria-hidden="true">
+          <g id="ticks"></g>
+          <path d="M70 250 A180 180 0 0 1 430 250" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/>
+          <path id="okarc" fill="none" stroke="var(--ok)" stroke-width="14"/>
+          <g id="needle"><line x1="250" y1="250" x2="250" y2="62" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><circle cx="250" cy="250" r="13" fill="var(--ink)"/></g>
+          <text x="58" y="282" fill="var(--mute)" font-size="18" text-anchor="middle">−50</text>
+          <text x="442" y="282" fill="var(--mute)" font-size="18" text-anchor="middle">+50</text>
+        </svg>
+        <div class="readout">
+          <div id="note">–</div>
+          <div id="cents">&nbsp;</div>
+          <div id="hz">Mikrofonu başlatın</div>
+        </div>
+      </div>
+      <div id="status" aria-live="polite"></div>
+      <div class="strings" id="strings"></div>
+      <div class="row" style="justify-content:center;margin-top:18px">
+        <button class="btn big" id="mic">Mikrofonu başlat</button>
+        <button class="btn" id="demo" aria-pressed="false">Deneme modu</button>
+      </div>
+      <div id="dpanel" class="demo" hidden>
+        <div class="mrow">
+          <div><label class="k" for="dstr">Çalınan tel</label><select id="dstr"></select></div>
+          <div><label class="k" for="dcent">Telin sapması: <output id="dcv"></output></label><input type="range" id="dcent" min="-150" max="150" value="25"></div>
+        </div>
+        <div class="row">
+          <button class="btn" id="drand">Rastgele boz</button>
+          <button class="btn" id="dfix">Yavaşça akort et</button>
+          <label class="tgl"><input type="checkbox" id="dsnd"> Sesi duy</label>
+        </div>
+        <p class="note">Mikrofon yerine uygulama kendi ürettiği tel sesini dinler. Kaydırıcı, telin burgusunu çevirmek gibidir.</p>
+      </div>
+      <div id="micerr" class="warnbox" hidden></div>
+    </div>
+    <div class="panel set">
+      <div>
+        <label class="k">Çalgı</label>
+        <div class="chips" id="inst"></div>
+      </div>
+      <div>
+        <label class="k" for="tuning">Akort düzeni</label>
+        <select id="tuning"></select>
+      </div>
+      <label class="tgl"><input type="checkbox" id="auto" checked> Teli otomatik bul</label>
+      <p class="note" id="autohint">Kapalıyken yukarıdan bir tel seçin; ibre o tele göre gösterir. Tele dokunmak referans sesini çalar.</p>
+      <div>
+        <label class="k">Referans La (A4)</label>
+        <div class="cal">
+          <button class="btn" id="a4m" aria-label="A4 frekansını azalt">−</button>
+          <output id="a4">440 Hz</output>
+          <button class="btn" id="a4p" aria-label="A4 frekansını artır">+</button>
+          <button class="btn" id="a4r">Sıfırla</button>
+        </div>
+      </div>
+      <div>
+        <label class="k" for="names">Nota adları</label>
+        <select id="names"><option value="tr">Do Re Mi</option><option value="en">C D E</option></select>
+      </div>
+      <p class="note">Ud, kanun, tambur ve listede olmayan her çalgı için “Kromatik” seçin: en yakın notayı gösterir.</p>
+    </div>
+  </div>
+</section>
+
+<section id="v-m" role="tabpanel" aria-labelledby="tab-m" hidden>
+  <div class="grid">
+    <div class="panel bpmbox">
+      <div id="bpm">100</div>
+      <div id="tname">Moderato</div>
+      <input type="range" id="bpmr" min="20" max="300" value="100" aria-label="Tempo">
+      <div class="stepper" style="margin-top:8px">
+        <button class="btn" data-d="-5">−5</button>
+        <button class="btn" data-d="-1">−1</button>
+        <button class="btn" id="tap">Tıkla-say</button>
+        <button class="btn" data-d="1">+1</button>
+        <button class="btn" data-d="5">+5</button>
+      </div>
+      <div class="beats" id="beats"></div>
+      <button class="btn big" id="play">Başlat</button>
+      <p class="note" style="margin-top:14px">Vurguyu değiştirmek için noktalara dokunun · Boşluk tuşu başlatır/durdurur</p>
+    </div>
+    <div class="panel set">
+      <div>
+        <label class="k">Ölçü</label>
+        <div class="chips" id="meters"></div>
+      </div>
+      <div class="mrow">
+        <div>
+          <label class="k" for="sub">Bölme</label>
+          <select id="sub">
+            <option value="1">Yok (dörtlük)</option>
+            <option value="2">Sekizlik</option>
+            <option value="3">Triyole</option>
+            <option value="4">Onaltılık</option>
+          </select>
+        </div>
+        <div>
+          <label class="k" for="snd">Ses</label>
+          <select id="snd"><option value="click">Klik</option><option value="wood">Tahta</option><option value="beep">Bip</option></select>
+        </div>
+      </div>
+      <div>
+        <label class="k" for="vol">Ses düzeyi</label>
+        <input type="range" id="vol" min="0" max="100" value="80">
+      </div>
+      <label class="tgl"><input type="checkbox" id="flash" checked> Vuruşta ekranı yak</label>
+      <p class="note" id="mhint">Aksak ölçülerde tempo sekizlik nota için verilir.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+/* ---------- Data ---------- */
+const INST=[
+ {id:'egitar',name:'Elektro gitar',t:[
+  ['Standart','E2 A2 D3 G3 B3 E4'],['Drop D','D2 A2 D3 G3 B3 E4'],['Yarım ses pes (E♭)','D#2 G#2 C#3 F#3 A#3 D#4'],
+  ['Bir ses pes (D)','D2 G2 C3 F3 A3 D4'],['Drop C#','C#2 G#2 C#3 F#3 A#3 D#4'],['Drop C','C2 G2 C3 F3 A3 D4'],
+  ['Drop B','B1 F#2 B2 E3 G#3 C#4'],['Open G','D2 G2 D3 G3 B3 D4'],['Open E','E2 B2 E3 G#3 B3 E4'],
+  ['7 telli','B1 E2 A2 D3 G3 B3 E4'],['7 telli Drop A','A1 E2 A2 D3 G3 B3 E4'],['8 telli','F#1 B1 E2 A2 D3 G3 B3 E4']]},
+ {id:'agitar',name:'Akustik / klasik gitar',t:[
+  ['Standart','E2 A2 D3 G3 B3 E4'],['Drop D','D2 A2 D3 G3 B3 E4'],['DADGAD','D2 A2 D3 G3 A3 D4'],
+  ['Open G','D2 G2 D3 G3 B3 D4'],['Open D','D2 A2 D3 F#3 A3 D4'],['Open C','C2 G2 C3 G3 C4 E4'],
+  ['Yarım ses pes (E♭)','D#2 G#2 C#3 F#3 A#3 D#4'],['12 telli (oktav çiftleri)','E2 A2 D3 G3 B3 E4','fold']]},
+ {id:'ebas',name:'Elektro bas',t:[
+  ['4 telli standart','E1 A1 D2 G2'],['Drop D','D1 A1 D2 G2'],['Drop C','C1 G1 C2 F2'],['Yarım ses pes','D#1 G#1 C#2 F#2'],
+  ['Bir ses pes (D)','D1 G1 C2 F2'],['BEAD','B0 E1 A1 D2'],['5 telli (kalın Si)','B0 E1 A1 D2 G2'],['5 telli (tiz Do)','E1 A1 D2 G2 C3'],
+  ['6 telli','B0 E1 A1 D2 G2 C3']]},
+ {id:'baglama',name:'Bağlama',fold:true,lab:['Üst','Orta','Alt'],t:[['Bağlama düzeni','A3 G3 D4'],['Bozuk (kara) düzen','G3 D3 A3'],['Bozuk düzen, Do karar','A#3 F3 C4']]},
+ {id:'ukulele',name:'Ukulele',t:[['Standart','G4 C4 E4 A4'],['Bariton','D3 G3 B3 E4']]},
+ {id:'keman',name:'Keman',t:[['Standart','G3 D4 A4 E5']]},
+ {id:'viyola',name:'Viyola',t:[['Standart','C3 G3 D4 A4']]},
+ {id:'cello',name:'Çello',t:[['Standart','C2 G2 D3 A3']]},
+ {id:'kontrbas',name:'Kontrbas',t:[['Standart','E1 A1 D2 G2']]},
+ {id:'mandolin',name:'Mandolin',t:[['Standart','G3 D4 A4 E5']]},
+ {id:'banjo',name:'Banjo',t:[['5 telli Open G','G4 D3 G3 B3 D4']]},
+ {id:'krom',name:'Kromatik',t:[['Tüm notalar','']]}
+];
+const EN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const TR=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const midiOf=s=>{const m=/^([A-G]#?)(-?\d)$/.exec(s);return EN.indexOf(m[1])+12*(+m[2]+1)};
+
+const TEMPI=[[40,'Grave'],[60,'Largo'],[66,'Larghetto'],[76,'Adagio'],[108,'Andante'],[120,'Moderato'],[156,'Allegro'],[176,'Vivace'],[200,'Presto'],[999,'Prestissimo']];
+const METERS=[
+ {n:'2/4',g:[1,1]},{n:'3/4',g:[1,1,1]},{n:'4/4',g:[1,1,1,1]},{n:'5/4',g:[1,1,1,1,1]},{n:'6/8',g:[3,3],e:1},
+ {n:'5/8 (2+3)',g:[2,3],a:1},{n:'7/8 (2+2+3)',g:[2,2,3],a:1},{n:'7/8 (3+2+2)',g:[3,2,2],a:1},
+ {n:'9/8 (2+2+2+3)',g:[2,2,2,3],a:1},{n:'10/8 (3+2+2+3)',g:[3,2,2,3],a:1}
+];
+
+/* ---------- State ---------- */
+let S={tab:'t',inst:'egitar',tun:0,auto:true,sel:0,a4:440,names:'tr',bpm:100,meter:2,sub:1,snd:'click',vol:80,flash:true,acc:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('akort')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('akort',JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+
+let ctx=null;
+const audio=()=>{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx};
+const hzOf=m=>S.a4*2**((m-69)/12);
+const nm=m=>(S.names==='tr'?TR:EN)[((m%12)+12)%12];
+const oct=m=>Math.floor(m/12)-1;
+
+/* ---------- Tabs ---------- */
+function showTab(t){S.tab=t;$('tab-t').setAttribute('aria-selected',t==='t');$('tab-m').setAttribute('aria-selected',t==='m');$('v-t').hidden=t!=='t';$('v-m').hidden=t!=='m';save()}
+$('tab-t').onclick=()=>showTab('t');$('tab-m').onclick=()=>showTab('m');
+
+/* ---------- Tuner UI ---------- */
+const inst=()=>INST.find(i=>i.id===S.inst)||INST[0];
+const fold=()=>!!(inst().fold||(inst().t[S.tun]||[])[2]==='fold');
+const strs=()=>{const t=inst().t[S.tun]||inst().t[0];return t[1]?t[1].split(' ').map(midiOf):[]};
+
+function drawTicks(){
+  let h='';for(let c=-50;c<=50;c+=5){const a=(c/50)*72*Math.PI/180,big=c%25===0,r1=big?150:160,r2=172;
+   h+=`<line x1="${250+r1*Math.sin(a)}" y1="${250-r1*Math.cos(a)}" x2="${250+r2*Math.sin(a)}" y2="${250-r2*Math.cos(a)}" stroke="var(--mute)" stroke-width="${big?3:1.5}"/>`}
+  $('ticks').innerHTML=h;
+  const p=c=>{const a=(c/50)*72*Math.PI/180;return `${250+180*Math.sin(a)} ${250-180*Math.cos(a)}`};
+  $('okarc').setAttribute('d',`M${p(-5)} A180 180 0 0 1 ${p(5)}`);
+}
+function renderInst(){
+  $('inst').innerHTML=INST.map(i=>`<button data-i="${i.id}" aria-pressed="${i.id===S.inst}">${i.name}</button>`).join('');
+  $('tuning').innerHTML=inst().t.map((t,k)=>`<option value="${k}">${t[0]}${t[1]?' — '+t[1].split(' ').map(s=>nm(midiOf(s))).join(' '):''}</option>`).join('');
+  if(S.tun>=inst().t.length)S.tun=0;$('tuning').value=S.tun;$('tuning').disabled=inst().t.length<2;
+  const ss=strs(),lab=inst().lab;if(S.sel>=ss.length)S.sel=0;
+  $('strings').innerHTML=ss.map((m,k)=>`<button data-s="${k}" aria-label="${nm(m)} referans sesi"><b>${nm(m)}</b><small>${lab?lab[k]:nm(m)+oct(m)}</small></button>`).join('');
+  $('strings').hidden=!ss.length;
+  $('auto').closest('label').hidden=!ss.length;$('autohint').hidden=!ss.length;
+  $('a4').textContent=S.a4+' Hz';$('names').value=S.names;$('auto').checked=S.auto;
+  markStrings(-1,false);dFill();save();
+}
+function markStrings(k,ok){[...$('strings').children].forEach((b,i)=>{b.classList.toggle('tgt',i===k);b.classList.toggle('ok',i===k&&ok)})}
+$('inst').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.inst=b.dataset.i;S.tun=0;S.sel=0;renderInst()};
+$('tuning').onchange=e=>{S.tun=+e.target.value;renderInst()};
+$('auto').onchange=e=>{S.auto=e.target.checked;save()};
+$('names').onchange=e=>{S.names=e.target.value;renderInst();renderBeats()};
+const setA4=v=>{S.a4=Math.max(415,Math.min(466,v));renderInst()};
+$('a4m').onclick=()=>setA4(S.a4-1);$('a4p').onclick=()=>setA4(S.a4+1);$('a4r').onclick=()=>setA4(440);
+$('strings').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.s;S.sel=k;
+  if(S.auto){S.auto=false;$('auto').checked=false}save();pluck(hzOf(strs()[k]));markStrings(k,false);if(D){$('dstr').value=k;hist=[];dUpd()}};
+
+function pluck(f){
+  const c=audio(),t=c.currentTime,g=c.createGain(),lp=c.createBiquadFilter();
+  lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(8000,f*8),t);lp.frequency.exponentialRampToValueAtTime(Math.max(200,f*1.5),t+1.8);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+2.4);
+  [[1,'sawtooth',.5],[1,'sine',1],[2,'sine',.25]].forEach(([m,ty,a])=>{const o=c.createOscillator(),og=c.createGain();o.type=ty;o.frequency.value=f*m;og.gain.value=a;o.connect(og).connect(lp);o.start(t);o.stop(t+2.5)});
+  lp.connect(g).connect(c.destination);
+}
+
+/* ---------- Pitch detection (YIN) ---------- */
+let stream=null,an=null,buf=null,raf=0,hist=[],lastHit=0,okSince=0,lastRun=0;
+function yin(x,sr,fmin,fmax){
+  const N=x.length;let rms=0;for(let i=0;i<N;i++)rms+=x[i]*x[i];rms=Math.sqrt(rms/N);if(rms<.008)return -1;
+  const tmin=Math.max(2,Math.floor(sr/fmax)),tmax=Math.min(Math.floor(N/2),Math.ceil(sr/fmin)),W=N-tmax;
+  const d=new Float32Array(tmax+2);
+  for(let t=1;t<=tmax+1;t++){let s=0;for(let i=0;i<W;i++){const v=x[i]-x[i+t];s+=v*v}d[t]=s}
+  let run=0;d[0]=1;for(let t=1;t<=tmax+1;t++){run+=d[t];d[t]=run?d[t]*t/run:1}
+  let tau=-1;for(let t=tmin;t<=tmax;t++){if(d[t]<.15){while(t+1<=tmax&&d[t+1]<d[t])t++;tau=t;break}}
+  if(tau<0){let m=1;for(let t=tmin;t<=tmax;t++)if(d[t]<m){m=d[t];tau=t}if(m>.35)return -1}
+  const a=d[tau-1],b=d[tau],c=d[tau+1],den=a+c-2*b,sh=den?(a-c)/(2*den):0;
+  return sr/(tau+(Math.abs(sh)<1?sh:0));
+}
+function decim(x,k){if(k===1)return x;const y=new Float32Array(Math.floor(x.length/k));for(let i=0;i<y.length;i++){let s=0;for(let j=0;j<k;j++)s+=x[i*k+j];y[i]=s/k}return y}
+function range(){const ss=strs();if(!ss.length)return[27,4200];
+  const lo=Math.min(...ss),hi=Math.max(...ss);return fold()?[60,1400]:[hzOf(lo)*.6,Math.min(4200,hzOf(hi)*2.2)]}
+function loop(ts){
+  raf=requestAnimationFrame(loop);
+  if(ts-lastRun<45)return;lastRun=ts;
+  an.getFloatTimeDomainData(buf);
+  const[fmin,fmax]=range(),L=Math.min(buf.length,Math.max(2048,Math.ceil(3*ctx.sampleRate/fmin))),dec=fmax<800?(fmax<300?4:2):1,f=yin(decim(buf.subarray(buf.length-L),dec),ctx.sampleRate/dec,fmin,fmax);
+  if(f>0){hist.push(f);if(hist.length>5)hist.shift();lastHit=ts;
+    const med=[...hist].sort((a,b)=>a-b)[hist.length>>1];
+    if(Math.abs(1200*Math.log2(f/med))>80)hist=[f];show(hist.length>=2?med:f,ts)}
+  else if(ts-lastHit>1200){hist=[];idle()}
+}
+function show(f,ts){
+  const ss=strs(),midiF=69+12*Math.log2(f/S.a4);let tgt,k=-1;
+  if(ss.length){
+    const dist=m=>{let d=midiF-m;if(fold())d=((d%12)+18)%12-6;return d};
+    if(S.auto){let best=1e9;ss.forEach((m,i)=>{const d=Math.abs(dist(m));if(d<best){best=d;k=i}})}else k=S.sel;
+    tgt=ss[k];var cents=dist(tgt)*100;
+    if(fold()){tgt=Math.round(midiF-dist(tgt))}
+  }else{tgt=Math.round(midiF);var cents=(midiF-tgt)*100}
+  const cl=Math.max(-50,Math.min(50,cents)),ac=Math.abs(cents),ok=ac<=5;
+  $('needle').style.transform=`rotate(${cl/50*72}deg)`;
+  $('note').innerHTML=`${nm(tgt)}<sub>${oct(tgt)}</sub>`;
+  const cr=Math.round(cents);$('cents').textContent=(cr>0?'+':cr<0?'−':'±')+Math.abs(cr)+' cent';
+  $('cents').style.color=ok?'var(--ok)':ac<15?'var(--warn)':'var(--bad)';
+  $('hz').textContent=f.toFixed(1)+' Hz'+(ss.length?' · hedef '+hzOf(tgt).toFixed(1)+' Hz':'');
+  if(ok){if(!okSince)okSince=ts}else okSince=0;
+  const st=ok&&ts-okSince>350?'Akortta':ac>600?'Çok uzak — '+(cents<0?'teli epey gerin':'teli epey gevşetin'):cents<-5?'Pes — teli gerin ↑':cents>5?'Tiz — teli gevşetin ↓':'Neredeyse…';
+  $('status').textContent=st;$('status').style.color=st==='Akortta'?'var(--ok)':'var(--ink)';
+  markStrings(k,st==='Akortta');
+}
+function idle(){$('needle').style.transform='rotate(0deg)';$('note').textContent='–';$('cents').innerHTML='&nbsp;';$('hz').textContent=live()?'Bir tel çalın…':'Mikrofonu başlatın ya da deneme modunu açın';$('status').textContent='';markStrings(S.auto?-1:S.sel,false);okSince=0}
+async function startMic(){
+  stopDemo();$('micerr').hidden=true;
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const c=audio(),src=c.createMediaStreamSource(stream),hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=25;
+    an=c.createAnalyser();an.fftSize=8192;buf=new Float32Array(an.fftSize);src.connect(hp).connect(an);
+    $('mic').textContent='Mikrofonu durdur';$('mic').classList.add('on');idle();lock(true);raf=requestAnimationFrame(loop);
+  }catch(e){stream=null;
+    $('micerr').hidden=false;
+    $('micerr').textContent=e.name==='NotAllowedError'||e.name==='SecurityError'||e.message==='nomedia'
+      ?'Mikrofona erişilemedi. Bu önizleme sayfası mikrofonu engelliyor olabilir; uygulamayı kendi adresinden (https) açın ve tarayıcıda mikrofon iznini verin. Burada “Deneme modu” ile ekranı mikrofonsuz deneyebilirsiniz.'
+      :'Mikrofon açılamadı: '+e.message;}
+}
+function stopMic(){cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());stream=null;$('mic').textContent='Mikrofonu başlat';$('mic').classList.remove('on');idle();lock(M.on)}
+$('mic').onclick=()=>stream?stopMic():startMic();
+
+/* ---------- Deneme modu: mikrofon yerine sentetik tel sesi ---------- */
+let D=null;
+const live=()=>!!(stream||D);
+const KROM=[];for(let m=40;m<=76;m++)KROM.push(m);
+const dNotes=()=>strs().length?strs():KROM;
+function dFill(){const ss=strs(),lab=inst().lab;
+  $('dstr').innerHTML=dNotes().map((m,i)=>`<option value="${i}">${nm(m)}${oct(m)}${lab?' · '+lab[i]:''}</option>`).join('');
+  $('dstr').value=ss.length?Math.min(S.sel,ss.length-1):KROM.indexOf(45);dUpd()}
+function dFreq(){const m=dNotes()[+$('dstr').value]??45;return hzOf(m)*2**(+$('dcent').value/1200)}
+function dUpd(){const v=+$('dcent').value;$('dcv').textContent=(v>0?'+':v<0?'−':'±')+Math.abs(v)+' cent';
+  if(D)D.o.frequency.setTargetAtTime(dFreq(),ctx.currentTime,.03)}
+function startDemo(){
+  if(stream)stopMic();const c=audio(),o=c.createOscillator(),re=new Float32Array(9),im=new Float32Array(9);
+  for(let k=1;k<9;k++)im[k]=.8/k**1.2;o.setPeriodicWave(c.createPeriodicWave(re,im));o.frequency.value=dFreq();
+  const g=c.createGain(),out=c.createGain();g.gain.value=.4;out.gain.value=$('dsnd').checked?.12:0;
+  an=c.createAnalyser();an.fftSize=8192;buf=new Float32Array(an.fftSize);
+  o.connect(g).connect(an);o.connect(out).connect(c.destination);o.start();D={o,out,anim:0};
+  $('demo').setAttribute('aria-pressed','true');$('dpanel').hidden=false;$('micerr').hidden=true;
+  hist=[];idle();lock(true);raf=requestAnimationFrame(loop)}
+function stopDemo(){if(!D)return;cancelAnimationFrame(raf);clearInterval(D.anim);D.o.stop();D=null;
+  $('demo').setAttribute('aria-pressed','false');$('dpanel').hidden=true;idle();lock(M.on)}
+$('demo').onclick=()=>D?stopDemo():startDemo();
+$('dstr').onchange=()=>{hist=[];dUpd()};
+$('dcent').oninput=()=>{if(D)clearInterval(D.anim);dUpd()};
+$('dsnd').onchange=()=>{if(D)D.out.gain.setTargetAtTime($('dsnd').checked?.12:0,ctx.currentTime,.02)};
+$('drand').onclick=()=>{if(D)clearInterval(D.anim);let v=0;while(Math.abs(v)<8)v=Math.round(Math.random()*240-120);$('dcent').value=v;hist=[];dUpd()};
+$('dfix').onclick=()=>{if(!D)return;clearInterval(D.anim);D.anim=setInterval(()=>{let v=+$('dcent').value;
+  const st=Math.max(1,Math.round(Math.abs(v)*.08));v=Math.abs(v)<=1?0:v-Math.sign(v)*st;$('dcent').value=v;dUpd();if(!v)clearInterval(D.anim)},90)};
+
+/* ---------- Wake lock ---------- */
+let wl=null;
+async function lock(on){try{if(on&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}else if(!on&&wl&&!live()){wl.release()}}catch(e){}}
+
+/* ---------- Metronome ---------- */
+const M={on:false,next:0,i:0,timer:0,q:[],taps:[]};
+const meter=()=>METERS[S.meter]||METERS[2];
+function ticks(){ // one entry per pulse of the pattern, with default accent level
+  const m=meter(),out=[];
+  if(m.a||m.e){m.g.forEach((n,gi)=>{for(let j=0;j<n;j++)out.push({g:j===0,l:j===0?(gi===0?3:2):1})})}
+  else m.g.forEach((_,gi)=>out.push({g:true,l:gi===0?3:1}));
+  const saved=S.acc[m.n];if(saved&&saved.length===out.length)saved.forEach((l,i)=>out[i].l=l);
+  return out;
+}
+function renderBeats(){
+  const t=ticks(),m=meter();let beat=0;
+  const grp=m.a||m.e;
+  $('beats').innerHTML=(grp?'':'<span class="grp">')+t.map((x,i)=>{if(x.g)beat++;return `${grp&&x.g?(i?'</span>':'')+'<span class="grp">':''}<button data-b="${i}" data-l="${x.l}" aria-label="Vuruş ${i+1}, vurgu ${x.l}"><span>${grp?(x.g?beat:''):i+1}</span></button>`}).join('')+'</span>';
+  $('meters').innerHTML=METERS.map((x,i)=>`<button data-m="${i}" aria-pressed="${i===S.meter}">${x.n}</button>`).join('');
+  $('sub').disabled=!!(m.a||m.e);$('mhint').hidden=!(m.a||m.e);
+  $('mhint').textContent=m.e?'6/8 ölçüsünde tempo sekizlik nota için verilir.':'Aksak ölçülerde tempo sekizlik nota için verilir.';
+}
+$('beats').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=ticks(),i=+b.dataset.b;t[i].l=(t[i].l+3)%4;S.acc[meter().n]=t.map(x=>x.l);save();renderBeats()};
+$('meters').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.meter=+b.dataset.m;M.i=0;save();renderBeats()};
+function setBpm(v){S.bpm=Math.max(20,Math.min(300,Math.round(v)));$('bpm').textContent=S.bpm;$('bpmr').value=S.bpm;$('tname').textContent=TEMPI.find(x=>S.bpm<x[0])[1];save()}
+$('bpmr').oninput=e=>setBpm(+e.target.value);
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>setBpm(S.bpm+ +b.dataset.d));
+$('tap').onclick=()=>{const now=performance.now();if(M.taps.length&&now-M.taps.at(-1)>2000)M.taps=[];M.taps.push(now);if(M.taps.length>5)M.taps.shift();
+  if(M.taps.length>1){const iv=(M.taps.at(-1)-M.taps[0])/(M.taps.length-1);setBpm(60000/iv)}};
+$('sub').onchange=e=>{S.sub=+e.target.value;save()};$('snd').onchange=e=>{S.snd=e.target.value;save()};
+$('vol').oninput=e=>{S.vol=+e.target.value;save()};$('flash').onchange=e=>{S.flash=e.target.checked;save()};
+
+let noise=null;
+function click(t,l){ // l: 3 strong, 2 accent, 1 normal, .5 subdivision
+  if(l<=0)return;const c=ctx,g=c.createGain(),v=(S.vol/100)*(l>=3?1:l>=2?.8:l>=1?.6:.3);
+  g.connect(c.destination);
+  if(S.snd==='wood'){
+    if(!noise){noise=c.createBuffer(1,c.sampleRate*.05,c.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3}
+    const s=c.createBufferSource(),bp=c.createBiquadFilter();s.buffer=noise;bp.type='bandpass';bp.Q.value=6;bp.frequency.value=l>=3?2600:l>=2?2000:l>=1?1500:1100;
+    g.gain.value=v*2.2;s.connect(bp).connect(g);s.start(t);
+  }else{
+    const o=c.createOscillator(),len=S.snd==='beep'?.08:.03;o.type=S.snd==='beep'?'sine':'square';
+    o.frequency.value=l>=3?1760:l>=2?1320:l>=1?990:740;
+    g.gain.setValueAtTime(v*(S.snd==='beep'?.6:.25),t);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);o.start(t);o.stop(t+len+.01);
+  }
+}
+function schedule(){
+  const t=ticks(),m=meter(),sub=(m.a||m.e)?1:S.sub,step=60/S.bpm/sub;
+  while(M.next<ctx.currentTime+.12){
+    const pos=M.i%(t.length*sub),bi=Math.floor(pos/sub),isSub=pos%sub!==0;
+    click(M.next,isSub?(t[bi].l?.5:0):t[bi].l);
+    if(!isSub)M.q.push({t:M.next,b:bi});
+    M.next+=step;M.i++;
+  }
+}
+function visual(){
+  if(!M.on)return;requestAnimationFrame(visual);
+  let cur=null;while(M.q.length&&M.q[0].t<=ctx.currentTime){cur=M.q.shift()}
+  if(cur){$('beats').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('hit',i===cur.b));
+    if(S.flash&&ticks()[cur.b].l>=3){$('fl').animate([{opacity:.18},{opacity:0}],{duration:200})}}
+}
+function startM(){audio();M.on=true;M.i=0;M.q=[];M.next=ctx.currentTime+.06;schedule();M.timer=setInterval(schedule,25);visual();$('play').textContent='Durdur';$('play').classList.add('on');lock(true)}
+function stopM(){M.on=false;clearInterval(M.timer);$('beats').querySelectorAll('button').forEach(b=>b.classList.remove('hit'));$('play').textContent='Başlat';$('play').classList.remove('on');lock(live())}
+$('play').onclick=()=>M.on?stopM():startM();
+addEventListener('keydown',e=>{if(e.code==='Space'&&S.tab==='m'&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();M.on?stopM():startM()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(M.on||live()))lock(true)});
+
+/* ---------- Boot ---------- */
+function start(d){
+  if(d&&Object.keys(d).length)Object.assign(S,d);
+  drawTicks();renderInst();renderBeats();setBpm(S.bpm);
+  $('sub').value=S.sub;$('snd').value=S.snd;$('vol').value=S.vol;$('flash').checked=S.flash;showTab(S.tab);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+try{if(/^https:|^http:\/\/localhost/.test(location.href)&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
