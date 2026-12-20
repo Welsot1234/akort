@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Akort ve metronom</title>
-<meta name="claude:search" content="Elektro, akustik, klasik ve bas gitar için mikrofonla çalışan bir akort cihazı ve metronom. Akort, Metronom ve Ayarlar sekmeleri vardır; çalgı, akort düzeni, ölçü ve bölme açılır menülerden seçilir. Büyük ibreli göstergesi olan uygulamanın beş teması vardır: gece mavisi, amfi, ahşap, pedal ve sade. Guitar tuner, bass tuner, metronome.">
+<title>TuneMaster</title>
+<meta name="claude:search" content="TuneMaster: elektro, akustik, klasik ve bas gitar için mikrofonla çalışan bir akort cihazı ve metronom. Akort, Metronom ve Ayarlar sekmeleri vardır; çalgı, akort düzeni, ölçü ve bölme açılır menülerden seçilir. Büyük ibreli göstergesi olan uygulamanın beş teması vardır: gece mavisi, amfi, ahşap, pedal ve sade. Guitar tuner, bass tuner, metronome.">
 <meta name="theme-color" content="#0f1724">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TuneMaster">
+<meta name="application-name" content="TuneMaster">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&family=Inter+Tight:wght@700;800&family=Oswald:wght@500;600;700&family=Josefin+Sans:wght@600;700&family=Russo+One&family=Barlow+Condensed:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Exo+2:wght@500;600;700&display=swap">
 <style>
@@ -252,7 +256,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:44px}
 :root[data-skin=sade] .strings button.ok{background:var(--ok);color:#fff}
 :root[data-skin=sade] .strings button.ok small{color:#e8fff4}
 :root[data-skin=sade] .bpmbox{text-align:left}
-:root[data-skin=sade] #bpm{font:800 clamp(110px,26vw,190px)/.85 'Inter Tight',sans-serif;letter-spacing:-.06em}
+:root[data-skin=sade] #bpm{margin-top:16px;font:800 clamp(110px,26vw,190px)/.85 'Inter Tight',sans-serif;letter-spacing:-.06em}
 :root[data-skin=sade] .stepper{justify-content:flex-start}
 :root[data-skin=sade] .beats{justify-content:flex-start;align-items:flex-end;min-height:80px}
 :root[data-skin=sade] .beats button{border-radius:0;width:22px;height:34px;border:0;background:#ddd}
@@ -329,19 +333,20 @@ nav button{display:flex;align-items:center;gap:8px;justify-content:center}
 :root[data-skin=ahsap] h2{color:var(--acc)}
 
 section{max-width:640px;margin:0 auto}
+@media(min-width:701px){header{max-width:672px}}
+:root[data-skin=pedal] .pick .dd-btn{font-size:15px;padding:0 10px}
 .pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
 .act{display:flex;justify-content:center;margin-top:20px}
 .stepper{margin-top:10px}
 .stepper .btn{min-width:64px;font-size:20px}
-.stepper #tap{font-size:16px}
 #dpanel{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;align-items:end}
 @media(max-width:520px){#dpanel{grid-template-columns:minmax(0,1fr) auto}#dpanel>div:nth-child(2){grid-column:1/-1;grid-row:2}}
 .warnbox .btn{margin-top:8px}
 #v-s .set{gap:14px}
 #v-s h2{margin-top:6px}
 #v-s h2:first-child{margin-top:0}
-#v-s .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible;padding:0;margin:0}
-#v-s .skins button{width:100%;justify-content:flex-start}
+#v-s .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));overflow:visible;padding:0;margin:0}
+#v-s .skins button{width:100%;justify-content:flex-start;white-space:nowrap}
 summary{cursor:pointer;font:700 17px var(--fd);min-height:44px;display:flex;align-items:center}
 details.help ol{margin-bottom:8px}
 #hz{min-height:1.5em}
@@ -379,7 +384,7 @@ details.help ol{margin-bottom:8px}
 <body>
 <div id="fl" aria-hidden="true"></div>
 <header>
-  <h1>Akort</h1>
+  <h1>TuneMaster</h1>
   <nav role="tablist" aria-label="Bölümler">
     <button role="tab" id="tab-t" aria-selected="true" aria-controls="v-t"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v8a3 3 0 0 0 6 0V2M12 13v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Akort</button>
     <button role="tab" id="tab-m" aria-selected="false" aria-controls="v-m"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l4 18H5zM12 17l5-11M8 14h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Metronom</button>
@@ -452,7 +457,6 @@ details.help ol{margin-bottom:8px}
     <input type="range" id="bpmr" min="20" max="300" value="100" aria-label="Tempo">
     <div class="stepper">
       <button class="btn" data-d="-1" aria-label="Tempoyu azalt">−</button>
-      <button class="btn" id="tap">Tıkla-say</button>
       <button class="btn" data-d="1" aria-label="Tempoyu artır">+</button>
     </div>
     <div class="beats" id="beats"></div>
@@ -594,7 +598,7 @@ function dd(sel){
 document.querySelectorAll('select').forEach(dd);
 
 /* ---------- Temalar ---------- */
-const SKINS=[['gece','Gece sahnesi','#0f1724','#ff6b57'],['amfi','Amfi','#1c1b19','#d6a640'],['ahsap','Ahşap','#dfb67a','#6b2a14'],['pedal','Pedal','#1442c4','#ff3d3d'],['sade','Sade','#ffffff','#0a0a0a']];
+const SKINS=[['gece','Gece','#0f1724','#ff6b57'],['amfi','Amfi','#1c1b19','#d6a640'],['ahsap','Ahşap','#dfb67a','#6b2a14'],['pedal','Pedal','#1442c4','#ff3d3d'],['sade','Sade','#ffffff','#0a0a0a']];
 function setSkin(k){S.skin=SKINS.some(x=>x[0]===k)?k:'gece';document.documentElement.dataset.skin=S.skin;
   $('skins').innerHTML=SKINS.map(([id,n,a,b])=>`<button role="radio" data-k="${id}" aria-checked="${id===S.skin}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${n}</button>`).join('');
   document.querySelector('meta[name=theme-color]').content=SKINS.find(x=>x[0]===S.skin)[2];save()}
@@ -781,7 +785,7 @@ let wl=null;
 async function lock(on){try{if(on&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}else if(!on&&wl&&!live()){wl.release()}}catch(e){}}
 
 /* ---------- Metronome ---------- */
-const M={on:false,next:0,i:0,timer:0,q:[],taps:[]};
+const M={on:false,next:0,i:0,timer:0,q:[]};
 const meter=()=>METERS[S.meter]||METERS[2];
 function ticks(){ // one entry per pulse of the pattern, with default accent level
   const m=meter(),out=[];
@@ -805,8 +809,6 @@ $('bpmr').oninput=e=>setBpm(+e.target.value);
 document.querySelectorAll('[data-d]').forEach(b=>{let t1=0,t2=0;const step=()=>{setBpm(S.bpm+ +b.dataset.d);bump($('bpm'))},end=()=>{clearTimeout(t1);clearInterval(t2)};
   b.onpointerdown=e=>{e.preventDefault();step();t1=setTimeout(()=>t2=setInterval(step,70),420)};
   b.onpointerup=b.onpointerleave=b.onpointercancel=end;b.onclick=e=>{if(e.detail===0)step()};b.oncontextmenu=e=>e.preventDefault()});
-$('tap').onclick=()=>{const now=performance.now();if(M.taps.length&&now-M.taps.at(-1)>2000)M.taps=[];M.taps.push(now);if(M.taps.length>5)M.taps.shift();
-  if(M.taps.length>1){const iv=(M.taps.at(-1)-M.taps[0])/(M.taps.length-1);setBpm(60000/iv)}bump($('bpm'))};
 $('sub').onchange=e=>{S.sub=+e.target.value;save()};$('snd').onchange=e=>{S.snd=e.target.value;save()};
 $('vol').oninput=e=>{S.vol=+e.target.value;save()};$('flash').onchange=e=>{S.flash=e.target.checked;save()};
 
@@ -854,7 +856,9 @@ function start(d){
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{navigator.permissions?.query({name:'microphone'}).then(r=>{if(r.state==='granted'&&S.tab==='t'&&!S.demo&&!live())startMic()}).catch(()=>{})}catch(e){}
-try{if(/^https:|^http:\/\/localhost/.test(location.href)&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if(/^https:|^http:\/\/localhost/.test(location.href)&&'serviceWorker' in navigator){const sw=navigator.serviceWorker,had=!!sw.controller;let rl=false;
+  sw.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&r.update())}).catch(()=>{});
+  sw.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}})}}catch(e){}
 }
 </script>
 </body>
