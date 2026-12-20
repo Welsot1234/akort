@@ -1,7 +1,7 @@
 {
   "name": "Akort ve metronom",
   "short_name": "Akort",
-  "description": "Gitar, bas, bağlama ve tüm telli çalgılar için akort cihazı ve metronom",
+  "description": "Elektro, akustik, klasik ve bas gitar için akort cihazı ve metronom",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
